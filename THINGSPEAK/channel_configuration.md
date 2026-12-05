@@ -28,8 +28,8 @@ Los Fields 3 a 8 no se usan (casillas desmarcadas en *Channel Settings*).
 
 | Variable física | Entidad ESPHome (`esp32_esphome.yaml`) | `entity_id` en Home Assistant | Parámetro HTTP | Field ThingSpeak |
 |---|---|---|---|---|
-| Temperatura | `sensor: dht > temperature` (`name: "Temperatura Z1"`, GPIO4) | `sensor.sala_sistemas_temperatura_z1` | `field1` | Field 1 – Temperatura |
-| Humedad | `sensor: dht > humidity` (`name: "Humedad Z1"`, GPIO4) | `sensor.sala_sistemas_humedad_z1` | `field2` | Field 2 – Humedad |
+| Temperatura | `sensor: dht > temperature` (`name: "Temperatura Z1"`, GPIO26) | `sensor.sala_sistemas_temperatura_z1` | `field1` | Field 1 – Temperatura |
+| Humedad | `sensor: dht > humidity` (`name: "Humedad Z1"`, GPIO26) | `sensor.sala_sistemas_humedad_z1` | `field2` | Field 2 – Humedad |
 
 El `entity_id` se forma como `sensor.<friendly_name del dispositivo>_<nombre del sensor>`
 (`Sala Sistemas` + `Temperatura Z1` → `sensor.sala_sistemas_temperatura_z1`).

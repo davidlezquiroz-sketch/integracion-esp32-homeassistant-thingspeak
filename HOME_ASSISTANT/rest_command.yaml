@@ -3,7 +3,7 @@
 # Incluido desde configuration.yaml con: rest_command: !include rest_command.yaml
 # Servicio resultante: rest_command.thingspeak_update
 #
-# HTTP POST a la API de escritura de ThingSpeak con el DHT11 de la Zona 1 (GPIO4):
+# HTTP POST a la API de escritura de ThingSpeak con el DHT11 de la Zona 1 (GPIO26):
 #   field1 = sensor.sala_sistemas_temperatura_z1  (C)
 #   field2 = sensor.sala_sistemas_humedad_z1      (%)
 #

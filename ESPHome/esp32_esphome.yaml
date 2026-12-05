@@ -4,7 +4,7 @@
 # trabajo final "Sala de Sistemas IoT"); el parcial es una integracion
 # adicional sobre esa solucion, sin reflashear el ESP32.
 #
-# Sensor usado para ThingSpeak: DHT11 Zona 1 en GPIO4 (update_interval 10s)
+# Sensor usado para ThingSpeak: DHT11 Zona 1 en GPIO26 (update_interval 10s)
 #   "Temperatura Z1" -> sensor.sala_sistemas_temperatura_z1 -> field1
 #   "Humedad Z1"     -> sensor.sala_sistemas_humedad_z1     -> field2
 # Si solo se conecta el DHT11 de Z1, las zonas Z2-Z4 quedan sin valor
@@ -12,11 +12,12 @@
 # =====================================================================
 
 # =====================================================================
+# =====================================================================
 # Sala de Sistemas IoT - Firmware ESP32-D (placa HW-463)
 # IE8322 Tecnologias de Comunicacion Moderna
 #
 # Pines (NO cambiar):
-#   DHT11 Z1 (datos) ............ GPIO4   (D4)
+#   DHT11 Z1 (datos) ............ GPIO26  (D26)  (antes GPIO4: el DHT11 no respondia)
 #   DHT11 Z2 (datos) ............ GPIO18  (D18)
 #   DHT11 Z3 (datos) ............ GPIO19  (D19)
 #   DHT11 Z4 (datos) ............ GPIO21  (D21)
@@ -100,7 +101,7 @@ web_server:
 # ---------------------------------------------------------------------
 sensor:
   - platform: dht
-    pin: GPIO4
+    pin: GPIO26
     model: DHT11
     update_interval: 10s
     temperature:

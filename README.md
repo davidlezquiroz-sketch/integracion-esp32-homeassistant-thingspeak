@@ -11,7 +11,7 @@ Repositorio: `integracion-esp32-homeassistant-thingspeak`
 
 Integración adicional sobre la solución IoT del trabajo final (*Sala de Sistemas IoT*): un
 **ESP32** con firmware **ESPHome** adquiere temperatura y humedad de un sensor **DHT11**
-(Zona 1, GPIO4) y las publica en **Home Assistant** mediante la API nativa de ESPHome.
+(Zona 1, GPIO26) y las publica en **Home Assistant** mediante la API nativa de ESPHome.
 Home Assistant gestiona las entidades y, con una **automatización** y un **`rest_command`**,
 retransmite los valores a la nube **ThingSpeak** mediante **HTTP POST**, donde se almacenan en
 los *Fields* de un canal y se visualizan históricamente.
@@ -26,7 +26,7 @@ funcionamiento de la cadena completa: **sensor → ESP32 → Home Assistant → 
 
 ```mermaid
 flowchart LR
-    A[DHT11 Z1<br/>Temp + Humedad] -- "Bus de 1 hilo<br/>GPIO4" --> B[ESP32<br/>ESPHome<br/>sala-sistemas]
+    A[DHT11 Z1<br/>Temp + Humedad] -- "Bus de 1 hilo<br/>GPIO26" --> B[ESP32<br/>ESPHome<br/>sala-sistemas]
     B -- "API nativa ESPHome<br/>TCP 6053 cifrada, WiFi" --> C[Home Assistant<br/>Docker localhost:8123]
     C --> D[Automatización<br/>cada 1 min]
     D --> E[rest_command<br/>thingspeak_update]
@@ -36,7 +36,7 @@ flowchart LR
 
 | Etapa (lineamientos) | Implementación | Archivo |
 |---|---|---|
-| 1. Adquisición | DHT11 Z1 en GPIO4, lectura cada 10 s | `ESPHome/esp32_esphome.yaml` |
+| 1. Adquisición | DHT11 Z1 en GPIO26, lectura cada 10 s | `ESPHome/esp32_esphome.yaml` |
 | 2. Integración local | API nativa ESPHome cifrada → integración ESPHome de HA (por IP) | `ESPHome/esp32_esphome.yaml` |
 | 3. Gestión | Entidades `sensor.sala_sistemas_*_z1`, automatizaciones y script | `HOME_ASSISTANT/automations.yaml`, `scripts.yaml` |
 | 4. Comunicación HTTP | `rest_command.thingspeak_update` (POST) | `HOME_ASSISTANT/rest_command.yaml`, `configuration.yaml` |
@@ -60,7 +60,7 @@ ESP32 se agrega a Home Assistant por IP y ESPHome usa `use_address` (secreto `es
 | DHT11 (Zona 1) | ESP32-D (HW-463) |
 |---|---|
 | VCC (+) | 3V3 |
-| DATA (S / OUT) | GPIO4 (D4) |
+| DATA (S / OUT) | GPIO26 (D26) |
 | GND (−) | GND |
 
 Módulo DHT11 de 3 pines (trae resistencia *pull-up*). Para el parcial basta con el DHT11 de Z1;
@@ -165,7 +165,7 @@ integracion-esp32-homeassistant-thingspeak/
 ├── .gitignore                       ← excluye secrets.yaml y archivos temporales
 ├── secrets.yaml.example             ← ejemplo de secreto de ThingSpeak (valor ficticio)
 ├── ESPHome/
-│   ├── esp32_esphome.yaml           ← firmware real del ESP32 (DHT11 Z1 en GPIO4)
+│   ├── esp32_esphome.yaml           ← firmware real del ESP32 (DHT11 Z1 en GPIO26)
 │   └── secrets.yaml.example
 ├── HOME_ASSISTANT/
 │   ├── configuration.yaml           ← configuración completa (incluye rest_command)
