@@ -86,9 +86,9 @@ enviar_thingspeak_manual:
         message: >-
           Fecha/hora: {{ now().strftime('%Y-%m-%d %H:%M:%S') }}
 
-          Temperatura Z1 (field1): {{ states('sensor.sala_sistemas_temperatura_z1') }} C
+          Temperatura Z1 (field1): {{ states('sensor.sala_sistemas_temperatura_z1') | float(0) | round(1) }} C
 
-          Humedad Z1 (field2): {{ states('sensor.sala_sistemas_humedad_z1') }} %
+          Humedad Z1 (field2): {{ states('sensor.sala_sistemas_humedad_z1') | float(0) | round(0) | int }} %
 
           {% if respuesta_thingspeak is defined %}
           Respuesta: HTTP {{ respuesta_thingspeak.status }} - entry_id {{ respuesta_thingspeak.content }}

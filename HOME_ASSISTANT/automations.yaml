@@ -102,8 +102,8 @@
           {% else %}
           Error: sin respuesta de ThingSpeak
           {% endif %}
-          | field1={{ states('sensor.sala_sistemas_temperatura_z1') }} C,
-          field2={{ states('sensor.sala_sistemas_humedad_z1') }} %
+          | field1={{ states('sensor.sala_sistemas_temperatura_z1') | float(0) | round(1) }} C,
+          field2={{ states('sensor.sala_sistemas_humedad_z1') | float(0) | round(0) | int }} %
 
 - id: thingspeak_alerta_esp32_desconectado
   alias: "ThingSpeak - Alerta ESP32 desconectado"
