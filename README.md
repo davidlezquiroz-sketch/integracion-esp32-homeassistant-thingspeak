@@ -140,10 +140,26 @@ thingspeak_write_api_key: "REEMPLAZAR_CON_API_KEY"
 | 4. Gráficos | [`THINGSPEAK/screenshots/03_data_visualization.png`](THINGSPEAK/screenshots/03_data_visualization.png) |
 | 5. Histórico con marcas de tiempo | [`THINGSPEAK/screenshots/04_data_history.png`](THINGSPEAK/screenshots/04_data_history.png) |
 
-<!-- Completar con lo observado: número de entradas, rango de temperatura/humedad, respuestas HTTP. -->
-Resultado esperado: cada minuto se crea una entrada nueva en el canal (respuesta `HTTP 200` con
-`entry_id` creciente); los gráficos de Field 1 y Field 2 muestran la evolución de temperatura y
-humedad, y el histórico exportado contiene registros con `created_at`.
+### Resultados obtenidos (5 de diciembre de 2026)
+
+Canal ThingSpeak **3610822** — https://thingspeak.mathworks.com/channels/3610822
+
+| Indicador | Valor medido |
+|---|---|
+| Periodo registrado | 9:35 a. m. – 10:28 a. m. (hora de Colombia), y continúa |
+| Entradas en el canal | 32 (31 con datos de sensor + 1 prueba inicial de la API Key solo con `status`) |
+| Frecuencia de envío | 1 cada 60 s (`time_pattern` minuto, segundo 5) |
+| Respuesta de ThingSpeak | `HTTP 200` con `entry_id` creciente (p. ej. `entry_id 22` a las 10:18:05) |
+| Temperatura (`field1`) | mín. 24.9 °C, máx. 30.7 °C, promedio 27.5 °C |
+| Humedad (`field2`) | mín. 53 %, máx. 99 %, promedio 62.7 % |
+
+Observaciones:
+- El DHT11 de Z1 no respondía en GPIO4 (`Communication failed`); se movió el cable de datos a
+  **GPIO26** y se actualizó el firmware por OTA. Desde entonces las lecturas son continuas.
+- Los picos de humedad (hasta 99 %) y temperatura (30.7 °C) corresponden a manipulación del
+  sensor durante las pruebas.
+- Las zonas Z2–Z4 del trabajo final no tienen sensor conectado en este montaje y aparecen como
+  *Desconocido*; no intervienen en el envío a ThingSpeak.
 
 ## 8. Conclusiones
 

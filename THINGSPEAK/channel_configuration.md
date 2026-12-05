@@ -4,11 +4,11 @@
 
 | Parámetro | Valor |
 |---|---|
-| Nombre del canal | `ESP32 DHT11 - Home Assistant IE8322` *(ajustar si se usa otro nombre)* |
-| Channel ID | `REEMPLAZAR_CON_CHANNEL_ID` |
+| Nombre del canal | `Channel 3610822` |
+| Channel ID | `3610822` |
 | Descripción | Temperatura y humedad del sensor DHT11 (ESP32 + ESPHome) reenviadas desde Home Assistant por HTTP POST |
 | Acceso | Privado (lectura con Read API Key) — o público temporal durante la evaluación |
-| Enlace al canal | `https://thingspeak.mathworks.com/channels/REEMPLAZAR_CON_CHANNEL_ID` |
+| Enlace al canal | `https://thingspeak.mathworks.com/channels/3610822` |
 | Zona horaria de la cuenta | America/Bogota (GMT-5) — *Account > My Profile > Time Zone* |
 
 > Las API Keys **no** se publican en este repositorio. La Write API Key se guarda en
@@ -92,8 +92,8 @@ ThingSpeak HTTP POST: HTTP 200 - entry_id 58 | field1=24.5 °C, field2=61 %
 - **Histórico:** *Data Import / Export > Export* (CSV con columna `created_at`) o API de lectura:
 
 ```text
-https://api.thingspeak.com/channels/REEMPLAZAR_CON_CHANNEL_ID/feeds.json?api_key=REEMPLAZAR_CON_READ_API_KEY&results=20
-https://api.thingspeak.com/channels/REEMPLAZAR_CON_CHANNEL_ID/fields/1.json?api_key=REEMPLAZAR_CON_READ_API_KEY&results=20
+https://api.thingspeak.com/channels/3610822/feeds.json?api_key=REEMPLAZAR_CON_READ_API_KEY&results=20
+https://api.thingspeak.com/channels/3610822/fields/1.json?api_key=REEMPLAZAR_CON_READ_API_KEY&results=20
 ```
 
 ## 7. Capturas asociadas (`THINGSPEAK/screenshots/`)
