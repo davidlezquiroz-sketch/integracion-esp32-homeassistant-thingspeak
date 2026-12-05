@@ -1,0 +1,189 @@
+# =====================================================================
+# Home Assistant - Sala de Sistemas IoT (IE8322)
+# Esta carpeta se monta como /config del contenedor (docker-compose.yml).
+# La logica de control es nativa (template + automatizacion), sin Node-RED.
+# =====================================================================
+
+default_config:
+
+homeassistant:
+  name: Sala de Sistemas IoT
+  time_zone: America/Bogota
+  country: CO
+  unit_system: metric
+  currency: COP
+
+automation: !include automations.yaml
+script: !include scripts.yaml
+scene: !include scenes.yaml
+
+# Base de datos del historial en volumen Docker (/data), no en la carpeta de Windows
+recorder:
+  db_url: sqlite:////data/home-assistant_v2.db
+  purge_keep_days: 10
+
+# Panel de la demo (barra lateral: "Sala de Sistemas")
+lovelace:
+  dashboards:
+    sala-sistemas:
+      mode: yaml
+      title: Sala de Sistemas
+      icon: mdi:server-network
+      show_in_sidebar: true
+      filename: dashboards/sala_sistemas.yaml
+
+# ---------------------------------------------------------------------
+# Parametros de control ajustables desde el panel (y desde Google Home)
+# ---------------------------------------------------------------------
+input_number:
+  umbral_temperatura:
+    name: Umbral de temperatura
+    min: 20
+    max: 40
+    step: 0.5
+    initial: 30
+    unit_of_measurement: "°C"
+    icon: mdi:thermometer-alert
+    mode: slider
+
+input_boolean:
+  # ON  = la automatizacion mueve el servo y el ventilador sola.
+  # OFF = control manual (panel, scripts o Google Home).
+  modo_automatico:
+    name: Modo automatico
+    initial: true
+    icon: mdi:robot
+
+# ---------------------------------------------------------------------
+# Logica de control: zona mas caliente, temperatura maxima y alarma con
+# histeresis de 1.5 C (reemplaza la funcion de Node-RED).
+# ---------------------------------------------------------------------
+template:
+  - sensor:
+      - name: "Sala Sistemas Zona Caliente"
+        unique_id: sala_sistemas_zona_caliente
+        icon: mdi:thermometer-alert
+        state: >
+          {% set zonas = {
+               'z1': states('sensor.sala_sistemas_temperatura_z1') | float(-99),
+               'z2': states('sensor.sala_sistemas_temperatura_z2') | float(-99),
+               'z3': states('sensor.sala_sistemas_temperatura_z3') | float(-99),
+               'z4': states('sensor.sala_sistemas_temperatura_z4') | float(-99)
+             } %}
+          {% set top = zonas | dictsort(by='value') | last %}
+          {{ top[0] if top[1] > -99 else 'ninguna' }}
+      - name: "Sala Sistemas Temperatura Maxima"
+        unique_id: sala_sistemas_temp_maxima
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        availability: >
+          {{ ['z1','z2','z3','z4']
+             | map('regex_replace', '^', 'sensor.sala_sistemas_temperatura_')
+             | map('states') | select('is_number') | list | count > 0 }}
+        state: >
+          {{ ['z1','z2','z3','z4']
+             | map('regex_replace', '^', 'sensor.sala_sistemas_temperatura_')
+             | map('states') | select('is_number') | map('float') | max }}
+  - binary_sensor:
+      - name: "Sala Sistemas Alarma"
+        unique_id: sala_sistemas_alarma
+        device_class: heat
+        state: >
+          {% set umbral = states('input_number.umbral_temperatura') | float(28) %}
+          {% set max_t = states('sensor.sala_sistemas_temperatura_maxima') | float(-99) %}
+          {% if max_t >= umbral %}
+            true
+          {% elif max_t < (umbral - 1.5) %}
+            false
+          {% else %}
+            {{ this.state == 'on' }}
+          {% endif %}
+
+# ---------------------------------------------------------------------
+# Historico hacia InfluxDB 1.8 (contenedor "influxdb" del compose)
+# ---------------------------------------------------------------------
+influxdb:
+  host: influxdb
+  port: 8086
+  database: homeassistant
+  username: homeassistant
+  password: !secret influxdb_password
+  max_retries: 3
+  default_measurement: state
+  include:
+    entity_globs:
+      - sensor.sala_sistemas_temperatura_*
+      - sensor.sala_sistemas_humedad_*
+    entities:
+      - number.sala_sistemas_angulo_ventilador
+      - switch.sala_sistemas_ventilador
+      - input_number.umbral_temperatura
+      - input_boolean.modo_automatico
+      - sensor.sala_sistemas_senal_wifi
+      - sensor.sala_sistemas_zona_caliente
+      - sensor.sala_sistemas_temperatura_maxima
+      - binary_sensor.sala_sistemas_alarma
+
+# ---------------------------------------------------------------------
+# Google Home via Home Assistant Cloud (Nabu Casa). Solo se exponen
+# estas entidades; con nombres en espanol para los comandos de voz.
+# ---------------------------------------------------------------------
+cloud:
+  google_actions:
+    filter:
+      include_entities:
+        - switch.sala_sistemas_ventilador
+        - input_boolean.modo_automatico
+        - script.ventilar_zona_1
+        - script.ventilar_zona_2
+        - script.ventilar_zona_3
+        - script.ventilar_zona_4
+        - script.ventilador_reposo
+        - sensor.sala_sistemas_temperatura_z1
+        - sensor.sala_sistemas_temperatura_z2
+        - sensor.sala_sistemas_temperatura_z3
+        - sensor.sala_sistemas_temperatura_z4
+    entity_config:
+      switch.sala_sistemas_ventilador:
+        name: Ventilador de la sala
+        aliases: [ventilador]
+        room: Sala de sistemas
+      input_boolean.modo_automatico:
+        name: Modo automatico
+        room: Sala de sistemas
+      script.ventilar_zona_1:
+        name: Ventilar zona uno
+      script.ventilar_zona_2:
+        name: Ventilar zona dos
+      script.ventilar_zona_3:
+        name: Ventilar zona tres
+      script.ventilar_zona_4:
+        name: Ventilar zona cuatro
+      script.ventilador_reposo:
+        name: Ventilador en reposo
+      sensor.sala_sistemas_temperatura_z1:
+        name: Temperatura zona uno
+        room: Sala de sistemas
+      sensor.sala_sistemas_temperatura_z2:
+        name: Temperatura zona dos
+        room: Sala de sistemas
+      sensor.sala_sistemas_temperatura_z3:
+        name: Temperatura zona tres
+        room: Sala de sistemas
+      sensor.sala_sistemas_temperatura_z4:
+        name: Temperatura zona cuatro
+        room: Sala de sistemas
+
+# ---------------------------------------------------------------------
+# Parcial final IE8322: retransmision a ThingSpeak por HTTP POST
+# (servicio rest_command.thingspeak_update, ver rest_command.yaml;
+#  automatizacion "ThingSpeak - Enviar DHT11 Z1" en automations.yaml)
+# ---------------------------------------------------------------------
+rest_command: !include rest_command.yaml
+
+# Registro detallado de las solicitudes HTTP del rest_command
+logger:
+  default: warning
+  logs:
+    homeassistant.components.rest_command: debug

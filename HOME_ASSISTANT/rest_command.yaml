@@ -1,0 +1,23 @@
+# =====================================================================
+# rest_command.yaml - Parcial final IE8322 (integracion con ThingSpeak)
+# Incluido desde configuration.yaml con: rest_command: !include rest_command.yaml
+# Servicio resultante: rest_command.thingspeak_update
+#
+# HTTP POST a la API de escritura de ThingSpeak con el DHT11 de la Zona 1 (GPIO4):
+#   field1 = sensor.sala_sistemas_temperatura_z1  (C)
+#   field2 = sensor.sala_sistemas_humedad_z1      (%)
+#
+# La Write API Key se toma de secrets.yaml (thingspeak_write_api_key) y viaja en
+# la cabecera HTTP THINGSPEAKAPIKEY (alternativa al parametro api_key admitida por
+# ThingSpeak), de modo que nunca aparece en el repositorio ni en el payload.
+# =====================================================================
+
+thingspeak_update:
+  url: "https://api.thingspeak.com/update"
+  method: post
+  content_type: "application/x-www-form-urlencoded"
+  timeout: 15
+  headers:
+    THINGSPEAKAPIKEY: !secret thingspeak_write_api_key
+  payload: >-
+    field1={{ states('sensor.sala_sistemas_temperatura_z1') | float(0) | round(1) }}&field2={{ states('sensor.sala_sistemas_humedad_z1') | float(0) | round(0) | int }}

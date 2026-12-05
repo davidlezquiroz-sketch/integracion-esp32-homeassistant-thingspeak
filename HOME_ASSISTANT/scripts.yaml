@@ -1,0 +1,97 @@
+# =====================================================================
+# Control manual (panel y Google Home). Cada script desactiva el modo
+# automatico para que la automatizacion no deshaga la orden manual.
+# Google Home los muestra como escenas: "Ok Google, activa Ventilar zona uno".
+# =====================================================================
+
+ventilar_zona_1:
+  alias: Ventilar zona 1
+  icon: mdi:fan
+  sequence:
+    - action: input_boolean.turn_off
+      target: { entity_id: input_boolean.modo_automatico }
+    - action: number.set_value
+      target: { entity_id: number.sala_sistemas_angulo_ventilador }
+      data: { value: 125 }
+    - action: switch.turn_on
+      target: { entity_id: switch.sala_sistemas_ventilador }
+
+ventilar_zona_2:
+  alias: Ventilar zona 2
+  icon: mdi:fan
+  sequence:
+    - action: input_boolean.turn_off
+      target: { entity_id: input_boolean.modo_automatico }
+    - action: number.set_value
+      target: { entity_id: number.sala_sistemas_angulo_ventilador }
+      data: { value: 55 }
+    - action: switch.turn_on
+      target: { entity_id: switch.sala_sistemas_ventilador }
+
+ventilar_zona_3:
+  alias: Ventilar zona 3
+  icon: mdi:fan
+  sequence:
+    - action: input_boolean.turn_off
+      target: { entity_id: input_boolean.modo_automatico }
+    - action: number.set_value
+      target: { entity_id: number.sala_sistemas_angulo_ventilador }
+      data: { value: 165 }
+    - action: switch.turn_on
+      target: { entity_id: switch.sala_sistemas_ventilador }
+
+ventilar_zona_4:
+  alias: Ventilar zona 4
+  icon: mdi:fan
+  sequence:
+    - action: input_boolean.turn_off
+      target: { entity_id: input_boolean.modo_automatico }
+    - action: number.set_value
+      target: { entity_id: number.sala_sistemas_angulo_ventilador }
+      data: { value: 15 }
+    - action: switch.turn_on
+      target: { entity_id: switch.sala_sistemas_ventilador }
+
+ventilador_reposo:
+  alias: Ventilador en reposo
+  icon: mdi:fan-off
+  sequence:
+    - action: input_boolean.turn_off
+      target: { entity_id: input_boolean.modo_automatico }
+    - action: switch.turn_off
+      target: { entity_id: switch.sala_sistemas_ventilador }
+    - action: number.set_value
+      target: { entity_id: number.sala_sistemas_angulo_ventilador }
+      data: { value: 90 }
+
+# =====================================================================
+# Parcial final IE8322: prueba manual del HTTP POST a ThingSpeak.
+# Muestra la respuesta HTTP en una notificacion con fecha y hora
+# (evidencia 04_http_post_execution.png). Esperar >= 15 s entre pruebas.
+# =====================================================================
+
+enviar_thingspeak_manual:
+  alias: "ThingSpeak - Enviar DHT11 Z1 (prueba manual)"
+  description: "Ejecuta rest_command.thingspeak_update y muestra la respuesta HTTP."
+  icon: mdi:cloud-upload
+  mode: single
+  sequence:
+    - action: rest_command.thingspeak_update
+      response_variable: respuesta_thingspeak
+      continue_on_error: true
+    - action: persistent_notification.create
+      data:
+        notification_id: thingspeak_prueba_manual
+        title: "Prueba HTTP POST a ThingSpeak"
+        message: >-
+          Fecha/hora: {{ now().strftime('%Y-%m-%d %H:%M:%S') }}
+
+          Temperatura Z1 (field1): {{ states('sensor.sala_sistemas_temperatura_z1') }} C
+
+          Humedad Z1 (field2): {{ states('sensor.sala_sistemas_humedad_z1') }} %
+
+          {% if respuesta_thingspeak is defined %}
+          Respuesta: HTTP {{ respuesta_thingspeak.status }} - entry_id {{ respuesta_thingspeak.content }}
+          {% else %}
+          Respuesta: error, sin respuesta del servidor
+          {% endif %}

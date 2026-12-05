@@ -1,0 +1,43 @@
+# --- Credenciales (NUNCA versionar) ---
+secrets.yaml
+**/secrets.yaml
+*.secret
+.env
+.env.*
+
+# --- ESPHome (artefactos de compilación) ---
+.esphome/
+**/.esphome/
+*.bin
+*.elf
+
+# --- Home Assistant (estado interno, bases de datos, logs) ---
+.storage/
+.cloud/
+.HA_VERSION
+.ha_run.lock
+blueprints/
+custom_components/
+www/
+home-assistant_v2.db*
+home-assistant.log*
+*.db
+*.db-shm
+*.db-wal
+*.log
+tts/
+deps/
+__pycache__/
+
+# --- Sistema / editores ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.tmp
+~$*
+
+# --- Documento del docente (no forma parte del entregable) ---
+Lineamientos_Parcial_Final_IE8322*.pdf

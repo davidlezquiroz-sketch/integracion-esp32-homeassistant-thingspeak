@@ -1,0 +1,87 @@
+# Panel de la demostracion (se carga solo, barra lateral "Sala de Sistemas").
+title: Sala de Sistemas
+views:
+  - title: Sala de Sistemas
+    path: sala
+    icon: mdi:server-network
+    cards:
+      - type: glance
+        title: Temperatura por zona
+        columns: 4
+        entities:
+          - entity: sensor.sala_sistemas_temperatura_z1
+            name: Z1
+          - entity: sensor.sala_sistemas_temperatura_z2
+            name: Z2
+          - entity: sensor.sala_sistemas_temperatura_z3
+            name: Z3
+          - entity: sensor.sala_sistemas_temperatura_z4
+            name: Z4
+      - type: glance
+        title: Humedad por zona
+        columns: 4
+        entities:
+          - entity: sensor.sala_sistemas_humedad_z1
+            name: Z1
+          - entity: sensor.sala_sistemas_humedad_z2
+            name: Z2
+          - entity: sensor.sala_sistemas_humedad_z3
+            name: Z3
+          - entity: sensor.sala_sistemas_humedad_z4
+            name: Z4
+      - type: entities
+        title: Control automatico
+        entities:
+          - entity: input_boolean.modo_automatico
+          - entity: input_number.umbral_temperatura
+          - entity: sensor.sala_sistemas_zona_caliente
+            name: Zona mas caliente
+          - entity: sensor.sala_sistemas_temperatura_maxima
+            name: Temperatura maxima
+          - entity: binary_sensor.sala_sistemas_alarma
+            name: Alarma (histeresis 1.5 °C)
+      - type: entities
+        title: Control manual
+        entities:
+          - entity: switch.sala_sistemas_ventilador
+            name: Ventilador (rele)
+          - entity: number.sala_sistemas_angulo_ventilador
+            name: Angulo del servo
+          - entity: script.ventilar_zona_1
+          - entity: script.ventilar_zona_2
+          - entity: script.ventilar_zona_3
+          - entity: script.ventilar_zona_4
+          - entity: script.ventilador_reposo
+      - type: entities
+        title: Estado del ESP32
+        entities:
+          - entity: binary_sensor.sala_sistemas_conectado
+            name: En linea
+          - entity: sensor.sala_sistemas_senal_wifi
+            name: Senal Wi-Fi
+          - entity: sensor.sala_sistemas_direccion_ip
+            name: Direccion IP
+      - type: history-graph
+        title: Ultimos 15 minutos
+        hours_to_show: 0.25
+        entities:
+          - entity: sensor.sala_sistemas_temperatura_z1
+            name: Z1
+          - entity: sensor.sala_sistemas_temperatura_z2
+            name: Z2
+          - entity: sensor.sala_sistemas_temperatura_z3
+            name: Z3
+          - entity: sensor.sala_sistemas_temperatura_z4
+            name: Z4
+          - entity: switch.sala_sistemas_ventilador
+            name: Ventilador
+
+  # Integracion Grafana: el tablero historico (InfluxDB) dentro de Home Assistant
+  - title: Grafana
+    path: grafana
+    icon: mdi:chart-line
+    panel: true
+    cards:
+      - type: iframe
+        url: "http://localhost:3000/d/sala-sistemas-iot/?orgId=1&kiosk&refresh=5s&from=now-15m&to=now"
+        aspect_ratio: 60%

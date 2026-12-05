@@ -1,0 +1,212 @@
+# =====================================================================
+# esp32_esphome.yaml - Parcial final IE8322
+# Copia EXACTA del firmware realmente usado (esphome/sala-sistemas.yaml del
+# trabajo final "Sala de Sistemas IoT"); el parcial es una integracion
+# adicional sobre esa solucion, sin reflashear el ESP32.
+#
+# Sensor usado para ThingSpeak: DHT11 Zona 1 en GPIO4 (update_interval 10s)
+#   "Temperatura Z1" -> sensor.sala_sistemas_temperatura_z1 -> field1
+#   "Humedad Z1"     -> sensor.sala_sistemas_humedad_z1     -> field2
+# Si solo se conecta el DHT11 de Z1, las zonas Z2-Z4 quedan sin valor
+# (no afectan el envio a ThingSpeak).
+# =====================================================================
+
+# =====================================================================
+# Sala de Sistemas IoT - Firmware ESP32-D (placa HW-463)
+# IE8322 Tecnologias de Comunicacion Moderna
+#
+# Pines (NO cambiar):
+#   DHT11 Z1 (datos) ............ GPIO4   (D4)
+#   DHT11 Z2 (datos) ............ GPIO18  (D18)
+#   DHT11 Z3 (datos) ............ GPIO19  (D19)
+#   DHT11 Z4 (datos) ............ GPIO21  (D21)
+#   Servo SG90 (senal PWM) ...... GPIO25  (D25)  (antes GPIO22: no entregaba senal)
+#   Rele 5V 10A (pin IN) ........ GPIO23  (D23)
+# Servo y rele se alimentan con +5V EXTERNOS; GND comun con el ESP32.
+#
+# Las credenciales estan en secrets.yaml (misma carpeta). Red: IUE-WIFI.
+# =====================================================================
+
+esphome:
+  name: sala-sistemas
+  friendly_name: Sala Sistemas
+  comment: "Climatizacion direccional zonificada - IE8322"
+  # Compilacion dentro del volumen Docker (no en la carpeta de Windows):
+  # mas rapida y sin archivos fantasma del sistema de archivos compartido.
+  build_path: /cache/build/sala-sistemas
+  on_boot:
+    priority: -100
+    then:
+      # Al arrancar: ventilador apagado y servo en el ultimo angulo (90 la 1a vez)
+      - switch.turn_off: ventilador
+      - servo.write:
+          id: servo_ventilador
+          level: !lambda |-
+            float ang = id(angulo_ventilador).state;
+            if (isnan(ang)) ang = 90.0;
+            return (ang / 90.0) - 1.0;
+
+esp32:
+  board: esp32dev
+  framework:
+    type: arduino
+
+logger:
+  level: DEBUG
+
+# API nativa cifrada hacia Home Assistant
+api:
+  encryption:
+    key: !secret api_key
+  # Si Home Assistant no se conecta en 3 min, el ESP32 se reinicia solo
+  # (la red IUE-WIFI lo dejaba "colgado" fuera de linea).
+  reboot_timeout: 3min
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  # Dos redes: se conecta sola a la que encuentre (universidad o casa).
+  networks:
+    - ssid: !secret wifi_ssid
+      password: !secret wifi_password
+      priority: 10
+    - ssid: !secret wifi_casa_ssid
+      password: !secret wifi_casa_password
+      priority: 5
+  power_save_mode: none
+  # Sin Wi-Fi por 1 min -> reinicio automatico (por defecto eran 15 min)
+  reboot_timeout: 1min
+  # IP actual del ESP32 (cambia segun la red). Docker Desktop no resuelve
+  # sala-sistemas.local (mDNS), asi que ESPHome usa esta IP para estado y OTA.
+  # Se actualiza sola con: python scripts/buscar_esp32.py --actualizar
+  use_address: !secret esp32_ip
+  # Punto de acceso de respaldo si no encuentra la red (portal cautivo)
+  ap:
+    ssid: "Sala-Sistemas-Respaldo"
+    password: !secret ap_password
+
+captive_portal:
+
+# Pagina web propia del ESP32 (http://IP-DEL-ESP32): respaldo de control
+# manual en la demo si Home Assistant no estuviera disponible.
+web_server:
+  port: 80
+
+# ---------------------------------------------------------------------
+# 4 x DHT11, uno por zona, cada uno en su propio pin de datos.
+# VCC a 3V3 y GND al GND del ESP32.
+# ---------------------------------------------------------------------
+sensor:
+  - platform: dht
+    pin: GPIO4
+    model: DHT11
+    update_interval: 10s
+    temperature:
+      name: "Temperatura Z1"
+      id: temp_z1
+    humidity:
+      name: "Humedad Z1"
+      id: hum_z1
+  - platform: dht
+    pin: GPIO18
+    model: DHT11
+    update_interval: 10s
+    temperature:
+      name: "Temperatura Z2"
+      id: temp_z2
+    humidity:
+      name: "Humedad Z2"
+      id: hum_z2
+  - platform: dht
+    pin: GPIO19
+    model: DHT11
+    update_interval: 10s
+    temperature:
+      name: "Temperatura Z3"
+      id: temp_z3
+    humidity:
+      name: "Humedad Z3"
+      id: hum_z3
+  - platform: dht
+    pin: GPIO21
+    model: DHT11
+    update_interval: 10s
+    temperature:
+      name: "Temperatura Z4"
+      id: temp_z4
+    humidity:
+      name: "Humedad Z4"
+      id: hum_z4
+
+  # Diagnostico (para el analisis de resultados)
+  - platform: wifi_signal
+    name: "Senal WiFi"
+    update_interval: 30s
+  - platform: uptime
+    name: "Tiempo encendido"
+    update_interval: 60s
+
+text_sensor:
+  # La IP se necesita para agregar el ESP32 a Home Assistant en Docker
+  - platform: wifi_info
+    ip_address:
+      name: "Direccion IP"
+
+binary_sensor:
+  - platform: status
+    name: "Conectado"
+
+# ---------------------------------------------------------------------
+# Servo SG90 en GPIO25 (se movio desde GPIO22, que median 0 V con PWM activo). ESPHome usa niveles -1.0 (0 grados) a 1.0 (180).
+# Si no completa el recorrido o vibra en los extremos, ajustar
+# min_level / max_level entre 2% y 13%.
+# ---------------------------------------------------------------------
+output:
+  - platform: ledc
+    id: pwm_servo
+    pin: GPIO25
+    frequency: 50 Hz
+
+servo:
+  - id: servo_ventilador
+    output: pwm_servo
+    min_level: 2%
+    max_level: 13%
+    transition_length: 1s
+
+number:
+  - platform: template
+    name: "Angulo ventilador"
+    id: angulo_ventilador
+    icon: mdi:rotate-right
+    min_value: 0
+    max_value: 180
+    step: 1
+    unit_of_measurement: "°"
+    mode: slider
+    optimistic: true
+    restore_value: true
+    initial_value: 90
+    set_action:
+      - servo.write:
+          id: servo_ventilador
+          level: !lambda 'return (x / 90.0) - 1.0;'
+
+# ---------------------------------------------------------------------
+# Rele 5V 10A (pin IN en GPIO23) que conmuta +5V al ventilador.
+# Si el ventilador queda al reves (enciende cuando el switch esta en
+# OFF), el modulo es activo en bajo: cambiar "inverted: false" a true.
+# ---------------------------------------------------------------------
+switch:
+  - platform: gpio
+    pin:
+      number: GPIO23
+      # Modulo activo en ALTO (verificado en la maqueta 27-nov: con el pin
+      # en 3,3 V se enciende el LED del rele y el ventilador). No invertir.
+      inverted: false
+    name: "Ventilador"
+    id: ventilador
+    icon: mdi:fan
+    restore_mode: ALWAYS_OFF
