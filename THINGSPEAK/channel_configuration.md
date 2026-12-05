@@ -96,11 +96,11 @@ https://api.thingspeak.com/channels/3610822/feeds.json?api_key=REEMPLAZAR_CON_RE
 https://api.thingspeak.com/channels/3610822/fields/1.json?api_key=REEMPLAZAR_CON_READ_API_KEY&results=20
 ```
 
-## 7. Capturas asociadas (`THINGSPEAK/screenshots/`)
+## 7. Evidencia de almacenamiento
 
-| Archivo | Contenido |
-|---|---|
-| `01_channel_configuration.png` | *Channel Settings*: nombre, descripción, Channel ID |
-| `02_channel_fields.png` | Fields 1 y 2 habilitados con sus nombres |
-| `03_data_visualization.png` | Gráficos de Field 1 y Field 2 con datos recibidos |
-| `04_data_history.png` | Registros con marca de tiempo (`created_at`) — CSV exportado o `feeds.json` |
+[`data_history.csv`](data_history.csv): exportación del canal 3610822 (5 dic 2026, 9:34 a. m. –
+10:42 a. m., hora de Colombia), 46 entradas con `created_at`, `entry_id`, `field1` (temperatura)
+y `field2` (humedad). La entrada 1 es la prueba inicial de la Write API Key (solo `status`).
+
+Los gráficos y la configuración del canal pueden verificarse en vivo con la Read API Key
+entregada por correo: `https://thingspeak.mathworks.com/channels/3610822`.

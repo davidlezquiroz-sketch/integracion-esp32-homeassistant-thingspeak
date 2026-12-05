@@ -128,17 +128,19 @@ thingspeak_write_api_key: "REEMPLAZAR_CON_API_KEY"
 
 ## 7. Resultados
 
-| Evidencia | Archivo |
-|---|---|
-| 1. ESP32 operando en ESPHome | [`EVIDENCIAS/01_esp32_operacion.png`](EVIDENCIAS/01_esp32_operacion.png) |
-| 2. Entidades en Home Assistant | [`EVIDENCIAS/02_home_assistant_entities.png`](EVIDENCIAS/02_home_assistant_entities.png) |
-| 3. Automatización y REST Command | [`EVIDENCIAS/03_home_assistant_automation.png`](EVIDENCIAS/03_home_assistant_automation.png) |
-| 3. Ejecución HTTP POST | [`EVIDENCIAS/04_http_post_execution.png`](EVIDENCIAS/04_http_post_execution.png) |
-| Integración completa | [`EVIDENCIAS/05_integracion_completa.png`](EVIDENCIAS/05_integracion_completa.png) |
-| 4. Canal ThingSpeak | [`THINGSPEAK/screenshots/01_channel_configuration.png`](THINGSPEAK/screenshots/01_channel_configuration.png) |
-| 4. Fields | [`THINGSPEAK/screenshots/02_channel_fields.png`](THINGSPEAK/screenshots/02_channel_fields.png) |
-| 4. Gráficos | [`THINGSPEAK/screenshots/03_data_visualization.png`](THINGSPEAK/screenshots/03_data_visualization.png) |
-| 5. Histórico con marcas de tiempo | [`THINGSPEAK/screenshots/04_data_history.png`](THINGSPEAK/screenshots/04_data_history.png) |
+### Evidencias incluidas
+
+| Evidencia (lineamientos) | Archivo | Marca temporal |
+|---|---|---|
+| 2. Entidades en Home Assistant (Z1: 27.0 °C, 59 %; ESP32 *Connected*) | [`EVIDENCIAS/02_home_assistant_entities.png`](EVIDENCIAS/02_home_assistant_entities.png) | — |
+| 3. Automatización y REST Command | [`EVIDENCIAS/03_home_assistant_automation.png`](EVIDENCIAS/03_home_assistant_automation.png) | — |
+| 3. Ejecución HTTP POST (`HTTP 200 - entry_id 22`) | [`EVIDENCIAS/04_http_post_execution.png`](EVIDENCIAS/04_http_post_execution.png) | 5 dic 2026, 10:18:05 a. m. |
+| 4 y 5. Recepción y datos históricos en ThingSpeak (exportación del canal) | [`THINGSPEAK/data_history.csv`](THINGSPEAK/data_history.csv) | Columna `created_at` por registro |
+| 4. Canal, Fields y gráficos en vivo | Acceso de lectura al canal 3610822 (Read API Key enviada por correo) | Tiempo real |
+
+El archivo `data_history.csv` es la exportación directa del canal desde la API de ThingSpeak
+(`/channels/3610822/feeds.csv`, zona horaria America/Bogota): cada fila es una entrada recibida
+por HTTP POST desde Home Assistant con su marca de tiempo, `entry_id`, `field1` y `field2`.
 
 ### Resultados obtenidos (5 de diciembre de 2026)
 
@@ -146,12 +148,12 @@ Canal ThingSpeak **3610822** — https://thingspeak.mathworks.com/channels/36108
 
 | Indicador | Valor medido |
 |---|---|
-| Periodo registrado | 9:35 a. m. – 10:28 a. m. (hora de Colombia), y continúa |
-| Entradas en el canal | 32 (31 con datos de sensor + 1 prueba inicial de la API Key solo con `status`) |
+| Periodo registrado | 9:35 a. m. – 10:42 a. m. (hora de Colombia) en la exportación; el envío continúa |
+| Entradas en el canal | 46 (45 con datos de sensor + 1 prueba inicial de la API Key solo con `status`) |
 | Frecuencia de envío | 1 cada 60 s (`time_pattern` minuto, segundo 5) |
 | Respuesta de ThingSpeak | `HTTP 200` con `entry_id` creciente (p. ej. `entry_id 22` a las 10:18:05) |
 | Temperatura (`field1`) | mín. 24.9 °C, máx. 30.7 °C, promedio 27.5 °C |
-| Humedad (`field2`) | mín. 53 %, máx. 99 %, promedio 62.7 % |
+| Humedad (`field2`) | mín. 53 %, máx. 99 %, promedio 61.6 % |
 
 Observaciones:
 - El DHT11 de Z1 no respondía en GPIO4 (`Communication failed`); se movió el cable de datos a
@@ -193,6 +195,7 @@ integracion-esp32-homeassistant-thingspeak/
 │   └── secrets.yaml.example
 ├── THINGSPEAK/
 │   ├── channel_configuration.md     ← canal, Fields, correspondencia y payload
+│   ├── data_history.csv             ← histórico exportado del canal (con created_at)
 │   └── screenshots/                 ← 01..04 capturas del canal
 └── EVIDENCIAS/                      ← 01..05 capturas de funcionamiento
 ```
